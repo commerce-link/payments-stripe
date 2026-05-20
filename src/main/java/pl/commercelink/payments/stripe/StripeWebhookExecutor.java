@@ -11,12 +11,15 @@ import pl.commercelink.payments.api.PaymentWebhookResult;
 import pl.commercelink.provider.api.WebhookContext;
 import pl.commercelink.provider.api.WebhookExecutor;
 
-class StripeWebhookExecutor implements WebhookExecutor<String, PaymentWebhookResult> {
+class StripeWebhookExecutor implements WebhookExecutor<PaymentWebhookResult> {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @Override
     public PaymentWebhookResult execute(String payload, WebhookContext ctx) {
+        if (payload == null || payload.isBlank()) {
+            return null;
+        }
         String signingSecret = ctx.providerConfig().get("signingSecret");
         if (signingSecret == null || signingSecret.isEmpty()) {
             throw new RuntimeException("Signing secret not configured");
