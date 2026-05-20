@@ -38,6 +38,6 @@ public class StripePaymentProviderDescriptor implements PaymentProviderDescripto
 
     @Override
     public List<EventBinding<?>> bindings() {
-        return List.of(new WebhookBinding<>("stripe", String.class, new StripeWebhookExecutor()));
+        return List.of(new WebhookBinding<>("stripe", new StripeWebhookExecutor()));
     }
 }
