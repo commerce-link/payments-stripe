@@ -10,15 +10,18 @@ import com.stripe.param.ChargeRetrieveParams;
 import pl.commercelink.payments.api.PaymentWebhookResult;
 import pl.commercelink.provider.api.WebhookContext;
 import pl.commercelink.provider.api.WebhookExecutor;
+import pl.commercelink.provider.api.WebhookOutcome;
+import pl.commercelink.provider.api.WebhookStatusResponse;
 
 class StripeWebhookExecutor implements WebhookExecutor<PaymentWebhookResult> {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final WebhookStatusResponse STATUS_OK = new WebhookStatusResponse("OK");
 
     @Override
-    public PaymentWebhookResult execute(String payload, WebhookContext ctx) {
+    public WebhookOutcome<PaymentWebhookResult> execute(String payload, WebhookContext ctx) {
         if (payload == null || payload.isBlank()) {
-            return null;
+            return WebhookOutcome.of(null, STATUS_OK);
         }
         String signingSecret = ctx.providerConfig().get("signingSecret");
         if (signingSecret == null || signingSecret.isEmpty()) {
@@ -35,25 +38,27 @@ class StripeWebhookExecutor implements WebhookExecutor<PaymentWebhookResult> {
         try {
             StripeWebhookPayload parsed = OBJECT_MAPPER.readValue(payload, StripeWebhookPayload.class);
             if (!"charge.succeeded".equals(parsed.getType())) {
-                return new PaymentWebhookResult(null, null, 0, false);
+                return WebhookOutcome.of(new PaymentWebhookResult(null, null, 0, false), STATUS_OK);
             }
 
             StripeWebhookPayload.ChargeObject charge = parsed.getData().getObject();
             if (!charge.isPaid() || !"succeeded".equals(charge.getStatus())) {
-                return new PaymentWebhookResult(null, null, 0, false);
+                return WebhookOutcome.of(new PaymentWebhookResult(null, null, 0, false), STATUS_OK);
             }
 
             StripeWebhookPayload.Metadata metadata = charge.getMetadata();
             if (metadata.getBasketId() == null) {
                 System.out.println("Basket ID is missing in metadata for charge: " + charge.getId() + " ignoring.");
-                return new PaymentWebhookResult(null, null, 0, false);
+                return WebhookOutcome.of(new PaymentWebhookResult(null, null, 0, false), STATUS_OK);
             }
 
             RequestOptions requestOptions = RequestOptions.builder()
                     .setApiKey(ctx.providerConfig().get("apiKey"))
                     .build();
             double fee = fetchFee(charge.getId(), requestOptions);
-            return new PaymentWebhookResult(metadata.getBasketId(), charge.getPaymentIntent(), fee, true);
+            return WebhookOutcome.of(
+                    new PaymentWebhookResult(metadata.getBasketId(), charge.getPaymentIntent(), fee, true),
+                    STATUS_OK);
         } catch (StripeException e) {
             throw new RuntimeException("Failed to fetch fee: " + e.getMessage());
         } catch (Exception e) {
