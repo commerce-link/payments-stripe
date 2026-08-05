@@ -5,7 +5,7 @@
 
     <groupId>pl.commercelink</groupId>
     <artifactId>payments-stripe</artifactId>
-    <version>0.2.3</version>
+    <version>0.2.4</version>
     <packaging>jar</packaging>
 
     <name>payments-stripe</name>
@@ -48,7 +48,7 @@
         <dependency>
             <groupId>pl.commercelink</groupId>
             <artifactId>provider-api</artifactId>
-            <version>0.1.4</version>
+            <version>0.1.6</version>
         </dependency>
         <dependency>
             <groupId>com.stripe</groupId>
