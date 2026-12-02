@@ -7,6 +7,7 @@ import com.stripe.model.Charge;
 import com.stripe.net.RequestOptions;
 import com.stripe.net.Webhook;
 import com.stripe.param.ChargeRetrieveParams;
+import pl.commercelink.payments.api.PaymentSource;
 import pl.commercelink.payments.api.PaymentWebhookResult;
 import pl.commercelink.provider.api.WebhookContext;
 import pl.commercelink.provider.api.WebhookExecutor;
@@ -57,7 +58,8 @@ class StripeWebhookExecutor implements WebhookExecutor<PaymentWebhookResult> {
                     .build();
             double fee = fetchFee(charge.getId(), requestOptions);
             return WebhookOutcome.of(
-                    new PaymentWebhookResult(metadata.getBasketId(), charge.getPaymentIntent(), fee, true),
+                    new PaymentWebhookResult(metadata.getBasketId(), charge.getPaymentIntent(), fee, true,
+                            PaymentSource.OnlinePayment),
                     STATUS_OK);
         } catch (StripeException e) {
             throw new RuntimeException("Failed to fetch fee: " + e.getMessage());

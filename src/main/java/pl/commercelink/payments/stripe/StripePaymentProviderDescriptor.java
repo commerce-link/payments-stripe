@@ -2,7 +2,6 @@ package pl.commercelink.payments.stripe;
 
 import pl.commercelink.payments.api.PaymentProvider;
 import pl.commercelink.payments.api.PaymentProviderDescriptor;
-import pl.commercelink.payments.api.PaymentSource;
 import pl.commercelink.provider.api.EventBinding;
 import pl.commercelink.provider.api.EventBinding.WebhookBinding;
 import pl.commercelink.provider.api.ProviderField;
@@ -22,11 +21,6 @@ public class StripePaymentProviderDescriptor implements PaymentProviderDescripto
     @Override
     public String displayName() {
         return "Stripe";
-    }
-
-    @Override
-    public PaymentSource paymentSource() {
-        return PaymentSource.OnlinePayment;
     }
 
     @Override
