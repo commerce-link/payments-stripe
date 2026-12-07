@@ -7,7 +7,6 @@ import pl.commercelink.payments.api.PaymentLineItem;
 import pl.commercelink.payments.api.PaymentLink;
 import pl.commercelink.payments.api.PaymentProvider;
 import pl.commercelink.payments.api.PaymentRequest;
-import pl.commercelink.payments.api.PaymentSource;
 
 import java.util.HashMap;
 import java.util.List;
@@ -38,7 +37,7 @@ class StripePaymentProvider implements PaymentProvider {
 
         try {
             String url = Session.create(builder.build(), requestOptions).getUrl();
-            return new PaymentLink(url, "GET", null, PaymentSource.OnlinePayment);
+            return new PaymentLink(url, "GET", null);
         } catch (StripeException e) {
             throw new RuntimeException(e);
         }
